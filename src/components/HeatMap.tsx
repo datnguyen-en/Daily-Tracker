@@ -6,11 +6,12 @@ import { getLast365Days, today } from "@/lib/utils";
 interface HeatMapProps {
   checkedDays: string[];
   color: string;
+  entries?: Record<string, { count: number; topics: string[] }>;
 }
 
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
-export default function HeatMap({ checkedDays, color }: HeatMapProps) {
+export default function HeatMap({ checkedDays, color, entries }: HeatMapProps) {
   const { weeks, monthLabels } = useMemo(() => {
     const days = getLast365Days();
     const checked = new Set(checkedDays);
@@ -84,16 +85,19 @@ export default function HeatMap({ checkedDays, color }: HeatMapProps) {
                   return <div key={row} className="w-[13px] h-[13px]" />;
                 }
                 const isToday = cell.date === todayStr;
+                const entry = entries?.[cell.date];
+                const tooltipParts = [cell.date];
+                if (entry?.count) tooltipParts.push(`${entry.count} solved`);
+                if (entry?.topics?.length) tooltipParts.push(entry.topics.join(", "));
                 return (
                   <div
                     key={row}
-                    title={cell.date}
+                    title={tooltipParts.join(" · ")}
                     className={`w-[13px] h-[13px] rounded-[3px] transition-all duration-150 ${
                       isToday ? "ring-1 ring-white/30" : ""
                     }`}
                     style={{
                       background: cell.checked ? color : "rgba(255,255,255,0.04)",
-                      opacity: cell.checked ? 1 : 1,
                     }}
                   />
                 );

@@ -30,11 +30,15 @@ export default function MonthlyChart({ data }: Props) {
       const lcDays = data.trackers.leetcode.checkedDays.filter((day) =>
         day.startsWith(prefix)
       ).length;
+      const lcProblems = Object.entries(data.trackers.leetcode.entries)
+        .filter(([day]) => day.startsWith(prefix))
+        .reduce((sum, [, e]) => sum + e.count, 0);
 
       result.push({
         month: MONTHS[month],
         Gym: gymDays,
-        LeetCode: lcDays,
+        "LC Days": lcDays,
+        "LC Problems": lcProblems,
       });
     }
     return result;
@@ -81,7 +85,8 @@ export default function MonthlyChart({ data }: Props) {
             iconSize={8}
           />
           <Bar dataKey="Gym" fill="#4ade80" radius={[4, 4, 0, 0]} maxBarSize={28} />
-          <Bar dataKey="LeetCode" fill="#60a5fa" radius={[4, 4, 0, 0]} maxBarSize={28} />
+          <Bar dataKey="LC Days" fill="#60a5fa" radius={[4, 4, 0, 0]} maxBarSize={28} />
+          <Bar dataKey="LC Problems" fill="#a78bfa" radius={[4, 4, 0, 0]} maxBarSize={28} />
         </BarChart>
       </ResponsiveContainer>
     </div>
